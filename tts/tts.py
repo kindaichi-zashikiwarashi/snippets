@@ -17,6 +17,9 @@ from pathlib import Path
 
 # --- venv自動検出 ---
 _VENV_CANDIDATES = [
+    *([Path(os.environ["SBV2_DIR"]) / "venv" / "Scripts" / "python.exe",
+       Path(os.environ["SBV2_DIR"]) / "venv" / "bin" / "python"]
+      if os.environ.get("SBV2_DIR", "").strip() else []),   # 環境変数 SBV2_DIR の venv
     Path("C:/tmp/sbv2_venv/Scripts/python.exe"),                          # Windows
     Path.home() / "tts" / "Style-Bert-VITS2" / "venv" / "bin" / "python", # Ubuntu
     Path(__file__).parent / "Style-Bert-VITS2" / "venv" / "Scripts" / "python.exe",
@@ -49,8 +52,28 @@ import struct
 import argparse
 from html.parser import HTMLParser
 
-sys.path.insert(0, str(Path(__file__).parent / "Style-Bert-VITS2"))
+# Style-Bert-VITS2 リポジトリの場所。上から順に探し、中身 (style_bert_vits2) がある所を使う。
+#   1. 環境変数 SBV2_DIR (どちらの OS でも、置き場所を自分で決めたとき)
+#   2. このスクリプトの隣 (Windows での置き方)
+#   3. ~/tts/Style-Bert-VITS2 (Linux での置き方)
+_SBV2_CANDIDATES = ([Path(os.environ["SBV2_DIR"])] if os.environ.get("SBV2_DIR", "").strip() else []) + [
+    Path(__file__).parent / "Style-Bert-VITS2",
+    Path.home() / "tts" / "Style-Bert-VITS2",
+]
+SBV2_DIR = next((d for d in _SBV2_CANDIDATES if (d / "style_bert_vits2").is_dir()), _SBV2_CANDIDATES[0])
+if os.environ.get("SBV2_DIR", "").strip() and SBV2_DIR != _SBV2_CANDIDATES[0]:
+    print(f"警告: SBV2_DIR={os.environ['SBV2_DIR']} に Style-Bert-VITS2 が見つからないので、{SBV2_DIR} を使います",
+          file=sys.stderr)
+sys.path.insert(0, str(SBV2_DIR))
 from eng2kana import remove_unreadable, replace_english_words, replace_japanese_readings, add_pauses, PARAGRAPH_BREAK
+
+
+def _is_file(s: str) -> bool:
+    """s が既存のファイルか。長い文章を渡されたときの「ファイル名が長すぎる」も False にする"""
+    try:
+        return Path(s).is_file()
+    except (OSError, ValueError):
+        return False
 
 
 # --- HTML パーサー ---
@@ -203,7 +226,7 @@ def main():
         print(f"入力: クリップボード ({len(text)}文字)")
     elif args.input is None:
         text = sys.stdin.read()
-    elif Path(args.input).is_file():
+    elif _is_file(args.input):
         p = Path(args.input)
         input_type = p.suffix.lower()
         text = p.read_text(encoding="utf-8")
@@ -238,7 +261,7 @@ def main():
     bert_models.load_model(Languages.JP, device_map=device)
     bert_models.load_tokenizer(Languages.JP)
 
-    model_root = Path(__file__).parent / "Style-Bert-VITS2" / "model_assets"
+    model_root = SBV2_DIR / "model_assets"
 
     # モデル一覧
     MODELS = {
