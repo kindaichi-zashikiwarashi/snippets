@@ -76,4 +76,5 @@ ON/OFF をライブ切り替えできる。詳細は `keyboard/windows/README.md
 | `MouseJiggler起動.bat` | ダブルクリックで起動する |
 | `mousejiggler.sh` | Git Bash から起動する |
 
-止めるときは Ctrl + C。
+止めるときは Ctrl + C。オプション (動かす距離・間隔など) の一覧は `--help` で日本語の表が出る。
+起動したときにも、今回の値と既定値を並べた表が出る。

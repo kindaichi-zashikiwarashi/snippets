@@ -2,7 +2,7 @@
 # git bash から実行するマウスジグラー
 #
 # 使い方:
-#   ./mousejiggler.sh                 # 既定（10秒ごと / 5.5cm）
+#   ./mousejiggler.sh                 # 既定（10秒ごと / 0.1cm）
 #   ./mousejiggler.sh -IntervalSeconds 15 -DistanceCm 6
 # 止めるとき: Ctrl + C
 #
